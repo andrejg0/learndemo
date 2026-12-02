@@ -75,6 +75,7 @@
     .app-shell {
       display: flex;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
     }
 
@@ -1156,6 +1157,16 @@
       }
       .mobile-nav {
         display: grid;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        height: calc(60px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .workspace {
+        padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
       }
       .mobile-add-btn {
         display: flex;
