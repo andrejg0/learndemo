@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Учебное пространство</title>
+  <style>
+    :root {
+      --bg-base: #0C0D10;
+      --bg-surface: #14161B;
+      --bg-hover: #1C1F26;
+      --bg-elevated: #222630;
+      --border: #232732;
+      --border-strong: #2E3442;
+      --text-primary: #F3F4F6;
+      --text-secondary: #8B92A5;
+      --text-muted: #5C6375;
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-hover: #2563EB;
+      --success: #10B981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --sidebar-w: 240px;
+      --transition: 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #282D39;
+      border-radius: 6px;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar (Desktop >= 768px) */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-base);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 20px;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background var(--transition), color var(--transition);
+      text-align: left;
+    }
+
+    .nav-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active svg {
+      color: var(--accent);
+    }
+
+    .sidebar-cta {
+      margin-top: auto;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 500;
+      font-size: 13.5px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background var(--transition);
+    }
+
+    .sidebar-cta:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Mobile Header & Bottom Nav */
+    .mobile-header {
+      display: none;
+      height: 52px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-base);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .mobile-topic-pill {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      max-width: 190px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-nav {
+      display: none;
+      height: 60px;
+      background: var(--bg-base);
+      border-top: 1px solid var(--border);
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+
+    .mob-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .mob-nav-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+    }
+
+    .mob-nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .view-pane {
+      display: none;
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .view-pane.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-inner {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 32px 48px;
+    }
+
+    /* Shared Controls */
+    .view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .view-title {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .topic-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topic-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color var(--transition);
+    }
+
+    .topic-select:hover, .topic-select:focus {
+      border-color: var(--border-strong);
+    }
+
+    .topic-select option {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .btn-subtle:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-subtle.active {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: var(--text-primary);
+    }
+
+    /* --- 1. LIBRARY --- */
+    .library-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 13px;
+      flex: 1;
+      min-width: 240px;
+      transition: border-color var(--transition);
+    }
+
+    .search-input-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .search-input-wrap input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+    }
+
+    .filter-pill:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .filter-pill.active {
+      background: var(--text-primary);
+      color: var(--bg-base);
+      border-color: var(--text-primary);
+    }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .topic-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .topic-card:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .topic-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .subject-tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .error-tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--danger);
+      background: var(--danger-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .topic-card-title {
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .topic-card-stats {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      height: 5px;
+      background: var(--bg-base);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .mobile-add-btn {
+      display: none;
+      width: 100%;
+      margin-top: 18px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 500;
+      font-size: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* --- 2. NOTES --- */
+    .notes-container {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 28px 28px 56px;
+    }
+
+    .notes-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      gap: 2px;
+    }
+
+    .mode-tab {
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-radius: 5px;
+      transition: all var(--transition);
+    }
+
+    .mode-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-tab.active {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .notes-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      justify-content: flex-end;
+    }
+
+    .note-article {
+      line-height: 1.65;
+      color: #D9DCE3;
+      border-radius: var(--radius-md);
+      transition: box-shadow var(--transition), padding var(--transition);
+    }
+
+    .note-article.is-editing {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent);
+      padding: 20px;
+      outline: none;
+    }
+
+    .note-article h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+
+    .note-callout {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    .note-callout-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .note-article h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 24px 0 10px;
+    }
+
+    .note-article ul {
+      padding-left: 20px;
+      margin-bottom: 16px;
+    }
+
+    .note-article li {
+      margin-bottom: 6px;
+    }
+
+    .formula-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .formula-expr {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 22px;
+      font-style: italic;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .frac-num {
+      border-bottom: 1px solid var(--text-primary);
+      padding: 0 5px 2px;
+    }
+
+    .frac-den {
+      padding-top: 2px;
+    }
+
+    .formula-caption {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* --- 3. FEED (Scroll Snap) --- */
+    .feed-pane-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .feed-header-bar {
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg-base);
+      flex-shrink: 0;
+    }
+
+    .feed-body-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .feed-scroller {
+      width: 100%;
+      max-width: 640px;
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+
+    .feed-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .feed-slide {
+      height: 100%;
+      min-height: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feed-card {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 28px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .feed-card-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .feed-card-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+
+    .feed-card-text {
+      font-size: 16px;
+      line-height: 1.65;
+      color: #D1D5DB;
+    }
+
+    .feed-formula-box {
+      margin-top: 20px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .feed-quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .feed-quiz-btn {
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: 14.5px;
+      color: var(--text-primary);
+      transition: all var(--transition);
+    }
+
+    .feed-quiz-btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    .feed-quiz-btn.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #A7F3D0;
+    }
+
+    .feed-quiz-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #FECACA;
+    }
+
+    .feed-quiz-feedback {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      padding: 10px 14px;
+      background: var(--bg-base);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+    }
+
+    .feed-card-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .feed-action-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .feed-action-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .feed-action-btn.done {
+      background: var(--success-soft);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--success);
+    }
+
+    .feed-action-btn.bookmarked {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: var(--accent);
+    }
+
+    .feed-side-controls {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .feed-arrow-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .feed-arrow-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .feed-arrow-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    /* --- 4. TRAINER --- */
+    .trainer-container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 28px 28px 56px;
+    }
+
+    .trainer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .trainer-progress-track {
+      height: 4px;
+      background: var(--bg-surface);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .trainer-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .trainer-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 26px 24px;
+    }
+
+    .trainer-q-meta {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .trainer-question {
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+    }
+
+    .trainer-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .trainer-opt {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: 14.5px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all var(--transition);
+    }
+
+    .trainer-opt:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .trainer-opt.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #A7F3D0;
+    }
+
+    .trainer-opt.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #FECACA;
+    }
+
+    .trainer-explanation {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 18px;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 500;
+      font-size: 14px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      transition: background var(--transition);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    /* --- MODAL --- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 7, 10, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeSlide 0.16s ease;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-head h3 {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dropzone {
+      display: block;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      text-align: center;
+      background: var(--bg-base);
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: border-color var(--transition);
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent);
+    }
+
+    .paste-area {
+      width: 100%;
+      min-height: 76px;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .paste-area:focus {
+      border-color: var(--accent);
+    }
+
+    .ocr-steps {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ocr-steps.visible {
+      display: flex;
+    }
+
+    .ocr-step {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .ocr-step.active {
+      color: var(--text-primary);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .ocr-step.done {
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 120;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive (< 768px) */
+    @media (max-width: 767px) {
+      .app-shell {
+        flex-direction: column;
+      }
+      .sidebar {
+        display: none;
+      }
+      .mobile-header {
+        display: flex;
+      }
+      .mobile-nav {
+        display: grid;
+      }
+      .mobile-add-btn {
+        display: flex;
+      }
+      .view-inner, .notes-container, .trainer-container {
+        padding: 18px 16px 32px;
+      }
+      .feed-header-bar {
+        padding: 12px 16px;
+      }
+      .feed-slide {
+        padding: 14px 14px;
+      }
+      .feed-card {
+        padding: 20px 18px 16px;
+      }
+      .feed-side-controls {
+        display: none;
+      }
+      .toast {
+        bottom: 74px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Навигация">
+        <button class="nav-btn active" data-view="library">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>Библиотека</span>
+        </button>
+        <button class="nav-btn" data-view="notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+          <span>Конспект</span>
+        </button>
+        <button class="nav-btn" data-view="feed">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"/>
+            <line x1="8" y1="10" x2="16" y2="10"/>
+            <line x1="8" y1="14" x2="13" y2="14"/>
+          </svg>
+          <span>Лента</span>
+        </button>
+        <button class="nav-btn" data-view="trainer">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Тренажёр</span>
+        </button>
+      </nav>
+
+      <button class="sidebar-cta" id="desktopAddBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Добавить материал
+      </button>
+    </aside>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <div class="brand-mark" style="width:24px;height:24px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+      </div>
+      <div class="mobile-topic-pill" id="mobileTopicPill">Физика: Кинематика</div>
+    </header>
+
+    <!-- Workspace -->
+    <main class="workspace">
+      <!-- 1. LIBRARY -->
+      <section id="view-library" class="view-pane active">
+        <div class="view-inner">
+          <div class="view-header">
+            <h1 class="view-title">Библиотека</h1>
+          </div>
+
+          <div class="library-toolbar">
+            <div class="search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C6375" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="text" id="librarySearch" placeholder="Поиск по названию или предмету..." />
+            </div>
+
+            <div class="filter-pills" id="subjectFilters">
+              <button class="filter-pill active" data-subject="Все">Все</button>
+              <button class="filter-pill" data-subject="Физика">Физика</button>
+              <button class="filter-pill" data-subject="Информатика">Информатика</button>
+              <button class="filter-pill" data-subject="История">История</button>
+            </div>
+          </div>
+
+          <div class="topic-grid" id="topicGrid"></div>
+
+          <button class="mobile-add-btn" id="mobileAddBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Добавить материал
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. NOTES -->
+      <section id="view-notes" class="view-pane">
+        <div class="notes-container">
+          <div class="notes-topbar">
+            <div class="topic-selector-wrap">
+              <select class="topic-select" id="notesTopicSelect" aria-label="Выбор темы"></select>
+            </div>
+            <div class="mode-tabs">
+              <button class="mode-tab active">Конспект</button>
+              <button class="mode-tab" id="goFeedFromNotes">Открыть в ленте</button>
+              <button class="mode-tab" id="goTrainerFromNotes">Пройти тест</button>
+            </div>
+          </div>
+
+          <div class="notes-actions">
+            <button class="btn-subtle" id="editNoteBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+              <span id="editNoteLabel">Редактировать</span>
+            </button>
+            <button class="btn-subtle" id="exportPdfBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Экспорт PDF
+            </button>
+          </div>
+
+          <article class="note-article" id="noteArticle"></article>
+        </div>
+      </section>
+
+      <!-- 3. FEED -->
+      <section id="view-feed" class="view-pane">
+        <div class="feed-pane-wrap">
+          <div class="feed-header-bar">
+            <div class="topic-selector-wrap">
+              <select class="topic-select" id="feedTopicSelect" aria-label="Тема ленты"></select>
+              <button class="btn-subtle" id="feedMixToggle">Микс по всем темам</button>
+            </div>
+            <div style="font-size:13px;font-weight:500;color:var(--text-secondary);" id="feedCounter">1 / 4</div>
+          </div>
+
+          <div class="feed-body-wrap">
+            <div class="feed-scroller" id="feedScroller"></div>
+
+            <div class="feed-side-controls">
+              <button class="feed-arrow-btn" id="feedUpBtn" aria-label="Предыдущая карточка">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m18 15-6-6-6 6"/>
+                </svg>
+              </button>
+              <button class="feed-arrow-btn" id="feedDownBtn" aria-label="Следующая карточка">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TRAINER -->
+      <section id="view-trainer" class="view-pane">
+        <div class="trainer-container">
+          <div class="view-header" style="margin-bottom:14px;">
+            <h1 class="view-title">Тренажёр</h1>
+            <select class="topic-select" id="trainerTopicSelect" aria-label="Тема тренажёра"></select>
+          </div>
+
+          <div class="trainer-controls">
+            <div class="mode-tabs">
+              <button class="mode-tab active" id="trainerModeAll">Все вопросы</button>
+              <button class="mode-tab" id="trainerModeErrors">Работа над ошибками (0)</button>
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);" id="trainerStepLabel">Вопрос 1 из 4</div>
+          </div>
+
+          <div class="trainer-progress-track">
+            <div class="trainer-progress-fill" id="trainerProgressFill" style="width: 25%;"></div>
+          </div>
+
+          <div class="trainer-card" id="trainerCard"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Мобильная навигация">
+      <button class="mob-nav-btn active" data-view="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <span>Библиотека</span>
+      </button>
+      <button class="mob-nav-btn" data-view="notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="13" y2="17"/>
+        </svg>
+        <span>Конспект</span>
+      </button>
+      <button class="mob-nav-btn" data-view="feed">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="3"/>
+          <line x1="8" y1="10" x2="16" y2="10"/>
+          <line x1="8" y1="14" x2="13" y2="14"/>
+        </svg>
+        <span>Лента</span>
+      </button>
+      <button class="mob-nav-btn" data-view="trainer">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>Тренажёр</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Добавить учебный материал</h3>
+        <button class="modal-close" id="closeUploadModal" aria-label="Закрыть">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <label class="dropzone" for="uploadFileInput">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <div style="font-size:14px;font-weight:500;margin-top:8px;">Выберите PDF или фото тетради</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">JPG, PNG, PDF, DOCX</div>
+        <input type="file" id="uploadFileInput" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt" hidden />
+      </label>
+
+      <textarea class="paste-area" id="pasteTextInput" placeholder="Или вставьте текст конспекта сюда..."></textarea>
+
+      <div class="ocr-steps" id="ocrSteps">
+        <div class="ocr-step" id="ocrStep1">1. Распознавание текста (OCR)</div>
+        <div class="ocr-step" id="ocrStep2">2. Выделение формул и тезисов</div>
+        <div class="ocr-step" id="ocrStep3">3. Генерация карточек и тестов</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-primary" id="submitTextImportBtn">Создать из текста</button>
+        <button class="btn-subtle" id="demoNewtonBtn" style="justify-content:center;padding:10px;">
+          Загрузить скан тетради: Законы Ньютона
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- ISOLATED TOPIC DATABASE ---
+    const topicsData = [
+      {
+        id: "kinematics",
+        subject: "Физика",
+        title: "Физика: Кинематика",
+        noteHtml: `
+          <h1>Кинематика: Основы движения</h1>
+          <div class="note-callout">
+            <div class="note-callout-title">Краткая выжимка</div>
+            Кинематика описывает механическое движение тел без рассмотрения причин, которые его вызывают. Базовые величины — перемещение, скорость и ускорение.
+          </div>
+          <h2>Равномерное и равноускоренное движение</h2>
+          <ul>
+            <li>При равномерном движении вектор скорости остаётся постоянным, а ускорение равно нулю.</li>
+            <li>При равноускоренном движении скорость изменяется на одну и ту же величину за любые равные промежутки времени.</li>
+            <li>Пройденный путь численно равен площади фигуры под графиком зависимости модуля скорости от времени.</li>
+          </ul>
+          <div class="formula-block">
+            <div class="formula-expr">
+              <span>S = v<sub>0</sub>t +</span>
+              <span class="frac">
+                <span class="frac-num">at<sup>2</sup></span>
+                <span class="frac-den">2</span>
+              </span>
+            </div>
+            <div class="formula-caption">
+              S — проекция перемещения (м), v<sub>0</sub> — начальная скорость (м/с), a — ускорение (м/с<sup>2</sup>), t — время (с)
+            </div>
+          </div>
+          <h2>Связь скорости и ускорения</h2>
+          <ul>
+            <li>Ускорение — величина векторная, направленная в сторону изменения вектора скорости.</li>
+            <li>Если ускорение сонаправлено со скоростью, модуль скорости возрастает; если противоположно — тело тормозит.</li>
+          </ul>
+        `,
+        cards: [
+          {
+            id: "kin-1",
+            type: "theory",
+            tag: "Физика · Определение",
+            title: "Путь и перемещение",
+            text: "Путь — это длина траектории, скалярная величина. Перемещение — вектор, соединяющий начальное и конечное положение тела. При движении по замкнутой траектории перемещение равно нулю, а путь — положителен."
+          },
+          {
+            id: "kin-2",
+            type: "theory",
+            tag: "Физика · Формула",
+            title: "Перемещение при равноускоренном движении",
+            text: "Координата и перемещение тела при постоянном ускорении зависят от времени квадратично, поэтому график зависимости S(t) представляет собой параболу.",
+            formula: `<span>S = v<sub>0</sub>t +</span><span class="frac"><span class="frac-num">at<sup>2</sup></span><span class="frac-den">2</span></span>`
+          },
+          {
+            id: "kin-3",
+            type: "quiz",
+            tag: "Проверка · Кинематика",
+            title: "Что показывает угол наклона касательной к графику зависимости скорости v(t)?",
+            options: ["Пройденный путь", "Ускорение тела", "Среднюю плотность"],
+            correct: 1,
+            explanation: "Тангенс угла наклона графика v(t) равен отношению Δv / Δt, что по определению является ускорением."
+          },
+          {
+            id: "kin-4",
+            type: "theory",
+            tag: "Физика · Движение по окружности",
+            title: "Центростремительное ускорение",
+            text: "При равномерном движении по окружности модуль скорости не меняется, но меняется её направление. Из-за этого возникает ускорение a = v² / R, направленное строго к центру окружности."
+          }
+        ],
+        questions: [
+          {
+            id: "kq-1",
+            question: "Какая из перечисленных физических величин является векторной?",
+            options: ["Путь", "Перемещение", "Время", "Масса"],
+            correct: 1,
+            explanation: "Перемещение характеризуется не только модулем, но и направлением в пространстве."
+          },
+          {
+            id: "kq-2",
+            question: "Чему равно ускорение тела при равномерном прямолинейном движении?",
+            options: ["9,8 м/с²", "1 м/с²", "0 м/с²", "Зависит от начальной скорости"],
+            correct: 2,
+            explanation: "При равномерном движении скорость не меняется со временем, следовательно Δv = 0 и a = 0."
+          },
+          {
+            id: "kq-3",
+            question: "Автомобиль разгоняется из состояния покоя с ускорением 2 м/с². Какой путь он пройдёт за 4 секунды?",
+            options: ["8 м", "16 м", "32 м", "4 м"],
+            correct: 1,
+            explanation: "По формуле S = at² / 2 при v₀ = 0 получаем: S = (2 · 4²) / 2 = 16 м."
+          },
+          {
+            id: "kq-4",
+            question: "Как направлено центростремительное ускорение при равномерном движении по окружности?",
+            options: ["По касательной вперёд", "От центра окружности", "К центру окружности", "Перпендикулярно плоскости вращения"],
+            correct: 2,
+            explanation: "Центростремительное ускорение всегда перпендикулярно вектору скорости и направлено по радиусу к центру."
+          }
+        ]
+      },
+      {
+        id: "graphs",
+        subject: "Информатика",
+        title: "Информатика: Графы и алгоритмы",
+        noteHtml: `
+          <h1>Графы и базовые алгоритмы обхода</h1>
+          <div class="note-callout">
+            <div class="note-callout-title">Краткая выжимка</div>
+            Граф — структура данных из множества вершин (V) и рёбер (E). Основные способы обхода — поиск в ширину (BFS) и поиск в глубину (DFS).
+          </div>
+          <h2>Способы представления графа в памяти</h2>
+          <ul>
+            <li>Матрица смежности: таблица размером V × V, проверка ребра за O(1), но требует O(V²) памяти.</li>
+            <li>Список смежности: для каждой вершины хранится список её соседей; оптимален для разреженных графов.</li>
+          </ul>
+          <div class="formula-block">
+            <div class="formula-expr">O(V + E)</div>
+            <div class="formula-caption">
+              Временная сложность алгоритмов BFS и DFS при использовании списка смежности
+            </div>
+          </div>
+          <h2>Сравнение BFS и DFS</h2>
+          <ul>
+            <li>BFS (поиск в ширину) использует очередь и гарантирует нахождение кратчайшего пути в невзвешенном графе.</li>
+            <li>DFS (поиск в глубину) использует стек (или рекурсию) и удобен для поиска циклов и компонент связности.</li>
+          </ul>
+        `,
+        cards: [
+          {
+            id: "gr-1",
+            type: "theory",
+            tag: "Информатика · Структуры данных",
+            title: "Список смежности vs Матрица смежности",
+            text: "Для графа с миллионом вершин и миллионом рёбер матрица смежности займёт терабайты памяти, а список смежности — всего несколько десятков мегабайт."
+          },
+          {
+            id: "gr-2",
+            type: "theory",
+            tag: "Информатика · Алгоритм",
+            title: "Поиск в ширину (BFS)",
+            text: "BFS обходит граф волнами от стартовой вершины: сначала всех прямых соседей, затем соседей второго уровня. Для хранения порядка посещения используется очередь (FIFO)."
+          },
+          {
+            id: "gr-3",
+            type: "quiz",
+            tag: "Проверка · Алгоритмы",
+            title: "Какая структура данных лежит в основе классического нерекурсивного алгоритма DFS?",
+            options: ["Очередь с приоритетом", "Стек (LIFO)", "Двусвязная очередь"],
+            correct: 1,
+            explanation: "Поиск в глубину идёт до тупика и откатывается назад к последней развилке — это поведение стека (LIFO)."
+          },
+          {
+            id: "gr-4",
+            type: "theory",
+            tag: "Информатика · Кратчайший путь",
+            title: "Алгоритм Дейкстры",
+            text: "Находит кратчайшие пути от одной вершины во взвешенном графе с неотрицательными весами рёбер. С двоичной кучей работает за O((V + E) log V)."
+          }
+        ],
+        questions: [
+          {
+            id: "gq-1",
+            question: "Какой алгоритм гарантирует нахождение кратчайшего пути по числу рёбер в невзвешенном графе?",
+            options: ["Поиск в глубину (DFS)", "Поиск в ширину (BFS)", "Быстрая сортировка", "Бинарный поиск"],
+            correct: 1,
+            explanation: "BFS посещает вершины строго в порядке увеличения расстояния от старта."
+          },
+          {
+            id: "gq-2",
+            question: "Какова асимптотика обхода графа DFS при хранении в виде списка смежности?",
+            options: ["O(V²)", "O(V + E)", "O(V · E)", "O(log V)"],
+            correct: 1,
+            explanation: "Алгоритм посещает каждую вершину один раз и просматривает каждое ребро не более двух раз."
+          },
+          {
+            id: "gq-3",
+            question: "При каком условии НЕЛЬЗЯ напрямую применять алгоритм Дейкстры?",
+            options: ["Если граф ориентированный", "Если в графе есть циклы", "Если в графе есть рёбра с отрицательным весом", "Если граф несвязный"],
+            correct: 2,
+            explanation: "Отрицательные рёбра нарушают жадный инвариант Дейкстры; для них используют алгоритм Беллмана–Форда."
+          },
+          {
+            id: "gq-4",
+            question: "Сколько памяти требуется для матрицы смежности графа с V вершинами?",
+            options: ["O(V)", "O(V + E)", "O(V²)", "O(E log V)"],
+            correct: 2,
+            explanation: "Матрица смежности представляет собой квадратную таблицу размером V на V ячеек."
+          }
+        ]
+      },
+      {
+        id: "history",
+        subject: "История",
+        title: "История: Реформы XIX века",
+        noteHtml: `
+          <h1>Великие реформы Александра II (1860–1870-е гг.)</h1>
+          <div class="note-callout">
+            <div class="note-callout-title">Краткая выжимка</div>
+            Поражение в Крымской войне показало необходимость системной модернизации России. Ключевым шагом стала отмена крепостного права в 1861 году, запустившая судебную, земскую и военную реформы.
+          </div>
+          <h2>Крестьянская реформа (19 февраля 1861 г.)</h2>
+          <ul>
+            <li>Крестьяне получили личную свободу и гражданские права, но до заключения выкупной сделки оставались «временнообязанными».</li>
+            <li>Земля передавалась не отдельным крестьянам, а сельской общине; государство выплачивало помещикам 80% суммы, крестьяне возвращали её 49 лет.</li>
+          </ul>
+          <div class="formula-block">
+            <div class="formula-expr" style="font-style:normal;font-size:18px;">1861 → 1864 → 1874</div>
+            <div class="formula-caption">
+              Крестьянская реформа (1861) → Земская и судебная реформы (1864) → Военная реформа (1874)
+            </div>
+          </div>
+          <h2>Судебная и военная реформы</h2>
+          <ul>
+            <li>Судебная реформа 1864 года ввела гласность, состязательность сторон, адвокатуру и суд присяжных.</li>
+            <li>Военная реформа Д. А. Милютина (1874 г.) заменила рекрутскую повинность всесословной воинской обязанностью.</li>
+          </ul>
+        `,
+        cards: [
+          {
+            id: "his-1",
+            type: "theory",
+            tag: "История · 1861 год",
+            title: "Статус «временнообязанных» крестьян",
+            text: "После Манифеста 19 февраля 1861 г. крестьяне сразу стали лично свободными, но продолжали нести повинности (барщину или оброк) в пользу помещика до подписания выкупной сделки."
+          },
+          {
+            id: "his-2",
+            type: "theory",
+            tag: "История · 1864 год",
+            title: "Принципы судебной реформы",
+            text: "Новый суд стал бессословным, гласным и состязательным. Впервые в России появились независимые присяжные заседатели и профессиональная адвокатура (присяжные поверенные)."
+          },
+          {
+            id: "his-3",
+            type: "quiz",
+            tag: "Проверка · История",
+            title: "Какой срок службы в сухопутных войсках установила военная реформа 1874 года?",
+            options: ["25 лет", "12 лет", "6 лет (+ 9 лет запаса)"],
+            correct: 2,
+            explanation: "Вместо 25-летней рекрутчины была введена всесословная воинская повинность со сроком 6 лет в армии и 7 лет на флоте."
+          },
+          {
+            id: "his-4",
+            type: "theory",
+            tag: "История · 1864 год",
+            title: "Земская реформа",
+            text: "В уездах и губерниях создавались выборные органы местного самоуправления — земства. Они занимались дорогами, школами, больницами и продовольственным обеспечением."
+          }
+        ],
+        questions: [
+          {
+            id: "hq-1",
+            question: "В каком году был подписан Манифест об отмене крепостного права в России?",
+            options: ["1855", "1861", "1864", "1874"],
+            correct: 1,
+            explanation: "Александр II подписал Манифест «О всемилостивейшем даровании крепостным людям прав состояния свободных сельских обывателей» 19 февраля 1861 года."
+          },
+          {
+            id: "hq-2",
+            question: "Какие вопросы решали земские учреждения, созданные в 1864 году?",
+            options: ["Внешняя политика и оборона", "Местное хозяйство, школы и медицина", "Назначение министров", "Цензура печати"],
+            correct: 1,
+            explanation: "Земства были всесословными органами местного самоуправления без политических функций."
+          },
+          {
+            id: "hq-3",
+            question: "Кто был главным разработчиком военной реформы 1874 года?",
+            options: ["П. А. Столыпин", "Д. А. Милютин", "С. Ю. Витте", "М. М. Сперанский"],
+            correct: 1,
+            explanation: "Военный министр Дмитрий Алексеевич Милютин провёл перевооружение и ввёл всесословную воинскую повинность."
+          },
+          {
+            id: "hq-4",
+            question: "Как назывались земельные участки, отрезанные у крестьян в пользу помещиков при проведении реформы 1861 года?",
+            options: ["Отруба", "Хутора", "Отрезки", "Наделы"],
+            correct: 2,
+            explanation: "Если дореформенный крестьянский надел превышал установленную норму, лишнюю землю отрезали в пользу помещика — такие участки называли отрезками."
+          }
+        ]
+      }
+    ];
+
+    const newtonTemplate = {
+      id: "newton",
+      subject: "Физика",
+      title: "Физика: Законы Ньютона",
+      noteHtml: `
+        <h1>Динамика: Три закона Ньютона</h1>
+        <div class="note-callout">
+          <div class="note-callout-title">Краткая выжимка</div>
+          Динамика объясняет причины изменения движения тел. Три закона Исаака Ньютона связывают силу, массу и ускорение в инерциальных системах отсчёта.
+        </div>
+        <h2>Первый и второй законы</h2>
+        <ul>
+          <li>Первый закон (инерция): существуют инерциальные системы отсчёта, в которых тело сохраняет покой или равномерное прямолинейное движение, если сумма сил равна нулю.</li>
+          <li>Второй закон: ускорение тела прямо пропорционально равнодействующей силе и обратно пропорционально его массе.</li>
+        </ul>
+        <div class="formula-block">
+          <div class="formula-expr">F = m · a</div>
+          <div class="formula-caption">
+            F — равнодействующая сила (Н), m — масса тела (кг), a — ускорение (м/с<sup>2</sup>)
+          </div>
+        </div>
+        <h2>Третий закон Ньютона</h2>
+        <ul>
+          <li>Силы, с которыми два тела действуют друг на друга, равны по модулю, противоположны по направлению и действуют вдоль одной прямой.</li>
+          <li>Важно: эти силы приложены к разным телам, поэтому они никогда не уравновешивают друг друга.</li>
+        </ul>
+      `,
+      cards: [
+        {
+          id: "nw-1",
+          type: "theory",
+          tag: "Физика · Первый закон",
+          title: "Инерция и инерциальные системы",
+          text: "Масса тела — это мера его инертности. Чем больше масса тела, тем труднее изменить скорость его движения под действием одной и той же силы."
+        },
+        {
+          id: "nw-2",
+          type: "theory",
+          tag: "Физика · Второй закон",
+          title: "Основное уравнение динамики",
+          text: "Вектор ускорения всегда сонаправлен с вектором равнодействующей всех приложенных к телу сил.",
+          formula: `<span>a =</span><span class="frac"><span class="frac-num">F</span><span class="frac-den">m</span></span>`
+        },
+        {
+          id: "nw-3",
+          type: "quiz",
+          tag: "Проверка · Динамика",
+          title: "Почему силы действия и противодействия в третьем законе Ньютона не компенсируют друг друга?",
+          options: ["Они имеют разные модули", "Они приложены к разным телам", "Они действуют не одновременно"],
+          correct: 1,
+          explanation: "Складывать и уравновешивать можно только те силы, которые действуют на одно и то же тело."
+        },
+        {
+          id: "nw-4",
+          type: "theory",
+          tag: "Физика · Сила тяжести",
+          title: "Вес и сила тяжести",
+          text: "Сила тяжести mg приложена к самому телу, а вес P — это сила, с которой тело давит на опору или растягивает подвес. При свободном падении вес равен нулю (невесомость)."
+        }
+      ],
+      questions: [
+        {
+          id: "nq-1",
+          question: "Какая величина является мерой инертности тела?",
+          options: ["Скорость", "Масса", "Сила", "Импульс"],
+          correct: 1,
+          explanation: "Масса определяет, насколько малое ускорение получит тело при действии заданной силы."
+        },
+        {
+          id: "nq-2",
+          question: "Тело массой 5 кг движется с ускорением 3 м/с². Чему равна равнодействующая сила?",
+          options: ["1,6 Н", "8 Н", "15 Н", "45 Н"],
+          correct: 2,
+          explanation: "По второму закону Ньютона F = m · a = 5 · 3 = 15 Н."
+        },
+        {
+          id: "nq-3",
+          question: "К каким телам приложены силы взаимодействия в третьем законе Ньютона?",
+          options: ["К одному телу", "К разным взаимодействующим телам", "Только к более лёгкому телу", "К центру Земли"],
+          correct: 1,
+          explanation: "Если тело A действует на B, то B действует на A — силы приложены к двум разным телам."
+        },
+        {
+          id: "nq-4",
+          question: "Как изменится ускорение тела, если его массу увеличить в 2 раза, а силу оставить прежней?",
+          options: ["Увеличится в 2 раза", "Уменьшится в 2 раза", "Не изменится", "Уменьшится в 4 раза"],
+          correct: 1,
+          explanation: "Из формулы a = F / m следует обратная пропорциональность ускорения и массы."
+        }
+      ]
+    };
+
+    // --- UNIFIED STATE ---
+    const state = {
+      activeView: "library",
+      activeTopicId: "kinematics",
+      librarySearch: "",
+      librarySubject: "Все",
+      isEditingNote: false,
+      feedMixAll: false,
+      feedIndex: 0,
+      understoodCards: new Set(),
+      bookmarkedCards: new Set(),
+      // Trainer state (reset on tab enter / topic change)
+      trainerMode: "all", // 'all' | 'errors'
+      trainerIndex: 0,
+      trainerCompleted: false,
+      trainerSelected: null,
+      trainerAnswered: false,
+      trainerQueue: [],
+      // Errors map: topicId -> Set of questionIds
+      topicErrors: {
+        kinematics: new Set(),
+        graphs: new Set(),
+        history: new Set()
+      }
+    };
+
+    // --- HELPERS ---
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function getTopic(id = state.activeTopicId) {
+      return topicsData.find(t => t.id === id) || topicsData[0];
+    }
+
+    function getTopicProgress(topic) {
+      const totalItems = topic.cards.length + topic.questions.length;
+      let done = 0;
+      topic.cards.forEach(c => {
+        if (state.understoodCards.has(c.id)) done++;
+      });
+      // Base progress from answered/non-error questions if user interacted, plus understood cards
+      const errs = state.topicErrors[topic.id] ? state.topicErrors[topic.id].size : 0;
+      const pct = Math.min(100, Math.round((done / Math.max(1, topic.cards.length)) * 100));
+      return { pct, errs };
+    }
+
+    function syncTopicSelectors() {
+      const optionsHtml = topicsData.map(t =>
+        `<option value="${t.id}" ${t.id === state.activeTopicId ? "selected" : ""}>${t.title}</option>`
+      ).join("");
+
+      ["notesTopicSelect", "feedTopicSelect", "trainerTopicSelect"].forEach(selId => {
+        const el = document.getElementById(selId);
+        if (el) el.innerHTML = optionsHtml;
+      });
+      document.getElementById("mobileTopicPill").textContent = getTopic().title;
+    }
+
+    function setActiveTopic(topicId) {
+      if (state.isEditingNote) {
+        saveNoteContent(false);
+      }
+      state.activeTopicId = topicId;
+      syncTopicSelectors();
+
+      if (state.activeView === "notes") renderNotes();
+      if (state.activeView === "feed") {
+        state.feedIndex = 0;
+        renderFeed();
+      }
+      if (state.activeView === "trainer") {
+        resetTrainer("all");
+      }
+    }
+
+    // --- NAVIGATION ---
+    function switchView(viewName) {
+      if (state.isEditingNote && viewName !== "notes") {
+        saveNoteContent(false);
+      }
+      state.activeView = viewName;
+
+      document.querySelectorAll(".nav-btn, .mob-nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-pane").forEach(pane => {
+        pane.classList.toggle("active", pane.id === "view-" + viewName);
+      });
+
+      syncTopicSelectors();
+      if (viewName === "library") renderLibrary();
+      if (viewName === "notes") renderNotes();
+      if (viewName === "feed") {
+        state.feedIndex = 0;
+        renderFeed();
+      }
+      if (viewName === "trainer") {
+        resetTrainer("all");
+      }
+    }
+
+    document.querySelectorAll(".nav-btn, .mob-nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    ["notesTopicSelect", "feedTopicSelect", "trainerTopicSelect"].forEach(id => {
+      document.getElementById(id).addEventListener("change", e => setActiveTopic(e.target.value));
+    });
+
+    // --- 1. LIBRARY ---
+    function renderLibrary() {
+      const grid = document.getElementById("topicGrid");
+      const q = state.librarySearch.trim().toLowerCase();
+
+      const filtered = topicsData.filter(t => {
+        const matchSubj = state.librarySubject === "Все" || t.subject === state.librarySubject;
+        const matchText = t.title.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q);
+        return matchSubj && matchText;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--text-muted);">Темы не найдены</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(topic => {
+        const { pct, errs } = getTopicProgress(topic);
+        return `
+          <article class="topic-card" data-topic-id="${topic.id}">
+            <div class="topic-card-top">
+              <span class="subject-tag">${topic.subject}</span>
+              ${errs > 0 ? `<span class="error-tag">Ошибок: ${errs}</span>` : ""}
+            </div>
+            <h2 class="topic-card-title">${topic.title}</h2>
+            <div class="topic-card-stats">
+              <span>${topic.cards.length} карточек</span>
+              <span>${topic.questions.length} вопросов</span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-label-row">
+                <span>Прогресс изучения</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".topic-card").forEach(card => {
+        card.addEventListener("click", () => {
+          state.activeTopicId = card.dataset.topicId;
+          switchView("notes");
+        });
+      });
+    }
+
+    document.getElementById("librarySearch").addEventListener("input", e => {
+      state.librarySearch = e.target.value;
+      renderLibrary();
+    });
+
+    document.getElementById("subjectFilters").addEventListener("click", e => {
+      const btn = e.target.closest(".filter-pill");
+      if (!btn) return;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      state.librarySubject = btn.dataset.subject;
+      renderLibrary();
+    });
+
+    // --- UPLOAD MODAL ---
+    const uploadModal = document.getElementById("uploadModal");
+    const openUploadModal = () => uploadModal.classList.add("open");
+    document.getElementById("desktopAddBtn").addEventListener("click", openUploadModal);
+    document.getElementById("mobileAddBtn").addEventListener("click", openUploadModal);
+    document.getElementById("closeUploadModal").addEventListener("click", () => uploadModal.classList.remove("open"));
+
+    let isImporting = false;
+    function runImportPipeline(customTitle, customText) {
+      if (isImporting) return;
+      isImporting = true;
+
+      const stepsBox = document.getElementById("ocrSteps");
+      const s1 = document.getElementById("ocrStep1");
+      const s2 = document.getElementById("ocrStep2");
+      const s3 = document.getElementById("ocrStep3");
+
+      stepsBox.classList.add("visible");
+      [s1, s2, s3].forEach(s => s.classList.remove("active", "done"));
+
+      s1.classList.add("active");
+      setTimeout(() => {
+        s1.classList.remove("active");
+        s1.classList.add("done");
+        s2.classList.add("active");
+      }, 500);
+
+      setTimeout(() => {
+        s2.classList.remove("active");
+        s2.classList.add("done");
+        s3.classList.add("active");
+      }, 1000);
+
+      setTimeout(() => {
+        s3.classList.remove("active");
+        s3.classList.add("done");
+
+        let newTopic;
+        if (!customTitle) {
+          if (!topicsData.some(t => t.id === newtonTemplate.id)) {
+            newTopic = JSON.parse(JSON.stringify(newtonTemplate));
+            topicsData.unshift(newTopic);
+            state.topicErrors[newTopic.id] = new Set();
+          } else {
+            newTopic = getTopic("newton");
+          }
+        } else {
+          const newId = "custom-" + Date.now();
+          const safeBody = customText || "Материал успешно распознан и структурирован в конспект. Вы можете отредактировать текст и добавить собственные заметки.";
+          newTopic = {
+            id: newId,
+            subject: "Физика",
+            title: customTitle,
+            noteHtml: `
+              <h1>${customTitle}</h1>
+              <div class="note-callout">
+                <div class="note-callout-title">Краткая выжимка</div>
+                ${safeBody.slice(0, 220)}${safeBody.length > 220 ? "..." : ""}
+              </div>
+              <h2>Основные положения</h2>
+              <ul>
+                <li>${safeBody}</li>
+              </ul>
+            `,
+            cards: [
+              {
+                id: newId + "-c1",
+                type: "theory",
+                tag: "Импорт · Тезис",
+                title: customTitle,
+                text: safeBody.slice(0, 240)
+              },
+              {
+                id: newId + "-c2",
+                type: "quiz",
+                tag: "Проверка · Самоконтроль",
+                title: `Готовы закрепить материал по теме «${customTitle}»?`,
+                options: ["Да, материал понятен", "Нужно повторить конспект", "Перейти к тесту"],
+                correct: 0,
+                explanation: "Отлично, карточка отмечена в статистике темы."
+              }
+            ],
+            questions: [
+              {
+                id: newId + "-q1",
+                question: `Какой раздел является ключевым в материале «${customTitle}»?`,
+                options: ["Основные положения", "Дополнительный список", "Библиография", "Вводное примечание"],
+                correct: 0,
+                explanation: "Базовые определения и законы сгруппированы в разделе «Основные положения»."
+              }
+            ]
+          };
+          topicsData.unshift(newTopic);
+          state.topicErrors[newId] = new Set();
+        }
+
+        state.activeTopicId = newTopic.id;
+        syncTopicSelectors();
+        renderLibrary();
+        uploadModal.classList.remove("open");
+        stepsBox.classList.remove("visible");
+        document.getElementById("pasteTextInput").value = "";
+        isImporting = false;
+        showToast(`Материал «${newTopic.title}» добавлен`);
+      }, 1500);
+    }
+
+    document.getElementById("demoNewtonBtn").addEventListener("click", () => {
+      runImportPipeline(null, null);
+    });
+
+    document.getElementById("uploadFileInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const cleanName = file.name.replace(/\.[^/.]+$/, "");
+      runImportPipeline(cleanName, `Импортированный материал из файла ${file.name}.`);
+      e.target.value = "";
+    });
+
+    document.getElementById("submitTextImportBtn").addEventListener("click", () => {
+      const txt = document.getElementById("pasteTextInput").value.trim();
+      if (!txt) {
+        showToast("Введите текст конспекта или выберите файл");
+        return;
+      }
+      const title = txt.split(/[\n.!?]/)[0].slice(0, 42) || "Новый конспект";
+      runImportPipeline(title, txt);
+    });
+
+    // --- 2. NOTES ---
+    function renderNotes() {
+      const topic = getTopic();
+      const article = document.getElementById("noteArticle");
+      article.innerHTML = topic.noteHtml;
+      article.contentEditable = "false";
+      article.classList.remove("is-editing");
+      state.isEditingNote = false;
+      document.getElementById("editNoteLabel").textContent = "Редактировать";
+      document.getElementById("editNoteBtn").classList.remove("active");
+    }
+
+    function saveNoteContent(showMsg = true) {
+      const topic = getTopic();
+      const article = document.getElementById("noteArticle");
+      topic.noteHtml = article.innerHTML;
+      article.contentEditable = "false";
+      article.classList.remove("is-editing");
+      state.isEditingNote = false;
+      document.getElementById("editNoteLabel").textContent = "Редактировать";
+      document.getElementById("editNoteBtn").classList.remove("active");
+      if (showMsg) showToast("Изменения в конспекте сохранены");
+    }
+
+    document.getElementById("editNoteBtn").addEventListener("click", () => {
+      const article = document.getElementById("noteArticle");
+      if (!state.isEditingNote) {
+        state.isEditingNote = true;
+        article.contentEditable = "true";
+        article.classList.add("is-editing");
+        document.getElementById("editNoteLabel").textContent = "Сохранить изменения";
+        document.getElementById("editNoteBtn").classList.add("active");
+        article.focus();
+      } else {
+        saveNoteContent(true);
+      }
+    });
+
+    document.getElementById("exportPdfBtn").addEventListener("click", () => {
+      const topic = getTopic();
+      showToast(`Конспект «${topic.title}» подготовлен и сохранён в PDF`);
+    });
+
+    document.getElementById("goFeedFromNotes").addEventListener("click", () => switchView("feed"));
+    document.getElementById("goTrainerFromNotes").addEventListener("click", () => switchView("trainer"));
+
+    // --- 3. FEED (True Vertical Scroll-Snap) ---
+    function getFeedCards() {
+      if (!state.feedMixAll) {
+        const topic = getTopic();
+        return topic.cards.map(c => ({ ...c, topicId: topic.id }));
+      }
+      const all = [];
+      topicsData.forEach(t => {
+        t.cards.forEach(c => all.push({ ...c, topicId: t.id }));
+      });
+      return all;
+    }
+
+    function updateFeedCounterAndArrows(total) {
+      document.getElementById("feedCounter").textContent = `${state.feedIndex + 1} / ${total}`;
+      document.getElementById("feedUpBtn").disabled = state.feedIndex <= 0;
+      document.getElementById("feedDownBtn").disabled = state.feedIndex >= total - 1;
+    }
+
+    function renderFeed() {
+      const scroller = document.getElementById("feedScroller");
+      const cards = getFeedCards();
+      document.getElementById("feedTopicSelect").disabled = state.feedMixAll;
+
+      scroller.innerHTML = cards.map(card => {
+        const isDone = state.understoodCards.has(card.id);
+        const isSaved = state.bookmarkedCards.has(card.id);
+
+        let bodyHtml = "";
+        if (card.type === "theory") {
+          bodyHtml = `
+            <p class="feed-card-text">${card.text}</p>
+            ${card.formula ? `<div class="feed-formula-box"><div class="formula-expr">${card.formula}</div></div>` : ""}
+          `;
+        } else {
+          bodyHtml = `
+            <div class="feed-quiz-list" data-card-id="${card.id}">
+              ${card.options.map((opt, idx) => `
+                <button class="feed-quiz-btn" data-opt="${idx}">${opt}</button>
+              `).join("")}
+            </div>
+            <div class="feed-quiz-feedback" style="display:none;"></div>
+          `;
+        }
+
+        return `
+          <div class="feed-slide">
+            <article class="feed-card">
+              <div>
+                <span class="feed-card-tag">${card.tag}</span>
+                <h2 class="feed-card-title">${card.title}</h2>
+                ${bodyHtml}
+              </div>
+              <div class="feed-card-footer">
+                <button class="feed-action-btn ${isDone ? "done" : ""}" data-act="done" data-id="${card.id}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  Усвоено
+                </button>
+                <button class="feed-action-btn ${isSaved ? "bookmarked" : ""}" data-act="save" data-id="${card.id}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                  </svg>
+                  В сложные
+                </button>
+                <button class="feed-action-btn" data-act="note" data-topic="${card.topicId}">
+                  Открыть в конспекте
+                </button>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join("");
+
+      scroller.scrollTop = 0;
+      state.feedIndex = 0;
+      updateFeedCounterAndArrows(cards.length);
+
+      // Interactive inline quiz inside feed
+      scroller.querySelectorAll(".feed-quiz-list").forEach(listEl => {
+        const cardId = listEl.dataset.cardId;
+        const cardData = cards.find(c => c.id === cardId);
+        const feedbackEl = listEl.nextElementSibling;
+
+        listEl.querySelectorAll(".feed-quiz-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const chosen = Number(btn.dataset.opt);
+            listEl.querySelectorAll(".feed-quiz-btn").forEach((b, idx) => {
+              b.disabled = true;
+              if (idx === cardData.correct) b.classList.add("correct");
+              else if (idx === chosen) b.classList.add("wrong");
+            });
+            feedbackEl.textContent = cardData.explanation;
+            feedbackEl.style.display = "block";
+          });
+        });
+      });
+
+      // Card footer actions
+      scroller.querySelectorAll(".feed-action-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const act = btn.dataset.act;
+          if (act === "done") {
+            const id = btn.dataset.id;
+            if (state.understoodCards.has(id)) {
+              state.understoodCards.delete(id);
+              btn.classList.remove("done");
+            } else {
+              state.understoodCards.add(id);
+              btn.classList.add("done");
+              showToast("Карточка отмечена как усвоенная");
+            }
+          } else if (act === "save") {
+            const id = btn.dataset.id;
+            if (state.bookmarkedCards.has(id)) {
+              state.bookmarkedCards.delete(id);
+              btn.classList.remove("bookmarked");
+              showToast("Убрано из сложных");
+            } else {
+              state.bookmarkedCards.add(id);
+              btn.classList.add("bookmarked");
+              showToast("Сохранено в сложные карточки");
+            }
+          } else if (act === "note") {
+            state.activeTopicId = btn.dataset.topic;
+            switchView("notes");
+          }
+        });
+      });
+    }
+
+    const feedScroller = document.getElementById("feedScroller");
+    feedScroller.addEventListener("scroll", () => {
+      const slideH = feedScroller.clientHeight;
+      if (!slideH) return;
+      const cards = getFeedCards();
+      const idx = Math.round(feedScroller.scrollTop / slideH);
+      if (idx !== state.feedIndex && idx >= 0 && idx < cards.length) {
+        state.feedIndex = idx;
+        updateFeedCounterAndArrows(cards.length);
+      }
+    });
+
+    function scrollFeedBy(delta) {
+      const cards = getFeedCards();
+      const nextIdx = Math.max(0, Math.min(cards.length - 1, state.feedIndex + delta));
+      feedScroller.scrollTo({
+        top: nextIdx * feedScroller.clientHeight,
+        behavior: "smooth"
+      });
+    }
+
+    document.getElementById("feedUpBtn").addEventListener("click", () => scrollFeedBy(-1));
+    document.getElementById("feedDownBtn").addEventListener("click", () => scrollFeedBy(1));
+
+    document.getElementById("feedMixToggle").addEventListener("click", e => {
+      state.feedMixAll = !state.feedMixAll;
+      e.target.classList.toggle("active", state.feedMixAll);
+      renderFeed();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (state.activeView !== "feed") return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        scrollFeedBy(1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        scrollFeedBy(-1);
+      }
+    });
+
+    // --- 4. TRAINER ---
+    function resetTrainer(mode = "all") {
+      const topic = getTopic();
+      const errSet = state.topicErrors[topic.id] || new Set();
+
+      state.trainerMode = mode;
+      state.trainerIndex = 0;
+      state.trainerCompleted = false;
+      state.trainerSelected = null;
+      state.trainerAnswered = false;
+
+      if (mode === "errors" && errSet.size > 0) {
+        state.trainerQueue = topic.questions.filter(q => errSet.has(q.id));
+      } else {
+        state.trainerMode = "all";
+        state.trainerQueue = [...topic.questions];
+      }
+
+      renderTrainer();
+    }
+
+    function updateTrainerHeader() {
+      const topic = getTopic();
+      const errCount = (state.topicErrors[topic.id] || new Set()).size;
+
+      document.getElementById("trainerModeAll").classList.toggle("active", state.trainerMode === "all");
+      const errBtn = document.getElementById("trainerModeErrors");
+      errBtn.textContent = `Работа над ошибками (${errCount})`;
+      errBtn.classList.toggle("active", state.trainerMode === "errors");
+      errBtn.disabled = errCount === 0 && state.trainerMode !== "errors";
+
+      const total = state.trainerQueue.length;
+      const stepNum = state.trainerCompleted ? total : Math.min(state.trainerIndex + 1, total);
+      document.getElementById("trainerStepLabel").textContent =
+        total > 0 ? `Вопрос ${stepNum} из ${total}` : "Нет вопросов";
+
+      const pct = total > 0 ? Math.round((stepNum / total) * 100) : 0;
+      document.getElementById("trainerProgressFill").style.width = `${pct}%`;
+    }
+
+    function renderTrainer() {
+      updateTrainerHeader();
+      const topic = getTopic();
+      const card = document.getElementById("trainerCard");
+      const errSet = state.topicErrors[topic.id] || new Set();
+
+      if (state.trainerCompleted || state.trainerIndex >= state.trainerQueue.length) {
+        state.trainerCompleted = true;
+        const remainingErrors = errSet.size;
+        card.innerHTML = `
+          <div style="text-align:center;padding:12px 0;">
+            <h2 style="font-size:20px;font-weight:600;margin-bottom:8px;">Тест завершён</h2>
+            <p style="font-size:14.5px;color:var(--text-secondary);margin-bottom:22px;">
+              ${remainingErrors > 0
+                ? `В теме «${topic.title}» осталось вопросов с ошибками: ${remainingErrors}.`
+                : `Все вопросы по теме «${topic.title}» решены без ошибок.`}
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              ${remainingErrors > 0
+                ? `<button class="btn-primary" id="trainerRepeatErrBtn">Повторить ошибки (${remainingErrors})</button>`
+                : ""}
+              <button class="btn-subtle" id="trainerRestartBtn" style="padding:11px 18px;">Пройти заново</button>
+            </div>
+          </div>
+        `;
+        const repeatBtn = document.getElementById("trainerRepeatErrBtn");
+        if (repeatBtn) repeatBtn.addEventListener("click", () => resetTrainer("errors"));
+        document.getElementById("trainerRestartBtn").addEventListener("click", () => resetTrainer("all"));
+        return;
+      }
+
+      const q = state.trainerQueue[state.trainerIndex];
+      const isLast = state.trainerIndex === state.trainerQueue.length - 1;
+
+      card.innerHTML = `
+        <div class="trainer-q-meta">${topic.title}</div>
+        <div class="trainer-question">${q.question}</div>
+        <div class="trainer-options">
+          ${q.options.map((opt, idx) => {
+            let cls = "trainer-opt";
+            if (state.trainerAnswered) {
+              if (idx === q.correct) cls += " correct";
+              else if (idx === state.trainerSelected) cls += " wrong";
+            }
+            return `
+              <button class="${cls}" data-idx="${idx}" ${state.trainerAnswered ? "disabled" : ""}>
+                <span>${opt}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        ${state.trainerAnswered ? `<div class="trainer-explanation"><strong>Пояснение:</strong> ${q.explanation}</div>` : ""}
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn-primary" id="trainerNextBtn" ${!state.trainerAnswered ? "disabled" : ""}>
+            ${isLast ? "Завершить тест" : "Следующий вопрос"}
+          </button>
+        </div>
+      `;
+
+      card.querySelectorAll(".trainer-opt").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.trainerAnswered) return;
+          const chosen = Number(btn.dataset.idx);
+          state.trainerSelected = chosen;
+          state.trainerAnswered = true;
+
+          if (!state.topicErrors[topic.id]) state.topicErrors[topic.id] = new Set();
+          if (chosen !== q.correct) {
+            state.topicErrors[topic.id].add(q.id);
+          } else {
+            state.topicErrors[topic.id].delete(q.id);
+          }
+          renderTrainer();
+        });
+      });
+
+      document.getElementById("trainerNextBtn").addEventListener("click", () => {
+        if (!state.trainerAnswered) return;
+        if (state.trainerIndex < state.trainerQueue.length - 1) {
+          state.trainerIndex++;
+          state.trainerSelected = null;
+          state.trainerAnswered = false;
+        } else {
+          state.trainerCompleted = true;
+        }
+        renderTrainer();
+      });
+    }
+
+    document.getElementById("trainerModeAll").addEventListener("click", () => resetTrainer("all"));
+    document.getElementById("trainerModeErrors").addEventListener("click", () => {
+      const errCount = (state.topicErrors[state.activeTopicId] || new Set()).size;
+      if (errCount > 0) resetTrainer("errors");
+    });
+
+    // --- INIT ---
+    syncTopicSelectors();
+    renderLibrary();
+  </script>
+</body>
+</html>
